@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-30",
+  "latest_hash_jsonl": "18cb4594c6ead90ae37ac170af23939f84258d26b9b9ee1355176101c5278f29",
+  "latest_hash_sqlite": "18cb4594c6ead90ae37ac170af23939f84258d26b9b9ee1355176101c5278f29",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 0,
+  "source": "Tagesspiegel - international",
+  "storage_name": "tagesspiegel_international"
+}
