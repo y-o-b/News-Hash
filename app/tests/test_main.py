@@ -195,7 +195,27 @@ def test_process_sources_handles_all_configured_sources(tmp_path, monkeypatch, c
     assert "source=beta" in output
 
 
-def test_ingest_source_logs_taz_article_error_to_stderr(tmp_path, monkeypatch, capsys) -> None:
+def test_process_sources_suppresses_failures_until_the_third_occurrence(tmp_path, monkeypatch, capsys) -> None:
+    def fail_to_fetch(url):
+        raise TimeoutError("feed unavailable")
+
+    monkeypatch.setattr(CODEC_REGISTRY["RSSv2"], "fetch_feed", fail_to_fetch)
+    settings_manager = SettingsManager(data_dir=tmp_path)
+    source = SourceConfig("alpha", "https://example.invalid/feed", "alpha", 300)
+    config = AppConfig(tmp_path / "settings.toml", Settings((source,)))
+
+    for _ in range(2):
+        main.process_sources(config, settings_manager)
+        assert capsys.readouterr().err == ""
+    assert settings_manager.source_error_counts() == {}
+
+    main.process_sources(config, settings_manager)
+
+    assert 'source="alpha" action="error"' in capsys.readouterr().err
+    assert settings_manager.source_error_counts() == {"alpha": 1}
+
+
+def test_ingest_source_reports_taz_article_error_after_three_retries(tmp_path, monkeypatch, capsys) -> None:
     codec = CODEC_REGISTRY["TAZv2"]
     item = fake_feed()["items"][0]
     item["url"] = "https://taz.de/Korea-Konflikt/!6205481/"
@@ -208,12 +228,18 @@ def test_ingest_source_logs_taz_article_error_to_stderr(tmp_path, monkeypatch, c
     settings_manager = SettingsManager(data_dir=tmp_path)
     source = SourceConfig(name="TAZ", feed_url="https://example.invalid/feed", storage_name="taz", poll_interval_seconds=300, codec_name="TAZv2")
 
+    for _ in range(2):
+        result = main.ingest_source(source, settings_manager)
+        assert capsys.readouterr().err == ""
     result = main.ingest_source(source, settings_manager)
 
     captured = capsys.readouterr()
+    assert result is not None
     assert result.inserted_jsonl == 0
     assert 'source="TAZ" action="interpret error"' in captured.err
     assert "ValueError: TAZ article does not contain an articleBody url=https://taz.de/Korea-Konflikt/!6205481/" in captured.err
+    assert settings_manager.source_error_counts() == {"TAZ": 1}
+    assert settings_manager.unacknowledged_source_error_type_counts() == {("TAZ", "interpret"): 1}
 
 
 def test_run_daemon_processes_sources_on_their_own_interval(tmp_path, monkeypatch) -> None:

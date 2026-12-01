@@ -32,7 +32,7 @@
 - `newshash-validate` prüft die JSONL- und SQLite-Hash-Ketten; standardmäßig wird nur der letzte nichtleere Shard geprüft, `--all-shards` prüft den vollständigen Bestand.
 - `newshash-validate --sqlite <datei>` validiert einen SQLite-Shard ohne `settings.toml`, JSONL-Dateien oder externe Codec-Definitionsdateien.
 - `newshash-validate` prüft zusätzlich Manifeste; mit `--shard <nummer>` kann ein einzelner Shard gezielt geprüft werden.
-- Quellenfehler und die letzten Fehlermeldungen werden nur im Prozessspeicher gehalten, nach `stderr` geloggt und über Dashboard sowie `/metrics` bereitgestellt; Netzwerk- und Interpretationsfehler stoppen die übrigen Quellen nicht.
+- Quellenfehler und die letzten Fehlermeldungen werden nur im Prozessspeicher gehalten. Ein gleichartiger Fehler wird erst nach drei aufeinanderfolgenden Vorkommen pro Quelle und Verarbeitungsschritt nach `stderr` geloggt und über Dashboard sowie `/metrics` bereitgestellt; ein Erfolg setzt die Fehlerfolge zurück. Netzwerk- und Interpretationsfehler stoppen die übrigen Quellen nicht.
 - Bilder bekommen Dateinamen mit Veröffentlichungszeitpunkt und laufender Nummer.
 - Ein neues Shard wird erstellt, sobald eine Datei 1 GB erreicht.
 - Bei jedem Verbindungsaufbau zu einer SQLite-Shard-Datei wird das Schema von `records` und `record_images` geprüft. Weicht es ab, wird die bestehende Tabelle nach `<tabelle>_legacy_<zeitstempel>` umbenannt und eine frische Tabelle mit dem aktuellen Schema angelegt.

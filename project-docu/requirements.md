@@ -18,7 +18,7 @@
 
 - Bilder werden dedupliziert und lokal sowie als SQLite-BLOB gespeichert.
 - Zeitstempel werden in UTC gespeichert und lokal im Browser angezeigt.
-- Fehler werden nach `stderr` geloggt und pro Quelle flüchtig gezählt.
+- Fehler werden erst nach drei aufeinanderfolgenden gleichartigen Fehlern pro Quelle und Verarbeitungsschritt nach `stderr` geloggt und flüchtig gezählt.
 - Anchor-Status und Laufzeit-Log werden in der WebUI sichtbar gemacht.
 
 ## Nicht im Scope

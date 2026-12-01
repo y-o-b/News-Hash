@@ -201,6 +201,27 @@ def test_source_errors_can_be_acknowledged_without_resetting_total(tmp_path) -> 
     assert manager.unacknowledged_source_error_type_counts() == {("alpha", "fetch"): 1}
 
 
+def test_source_error_is_reported_only_after_three_consecutive_failures(tmp_path) -> None:
+    manager = SettingsManager(data_dir=tmp_path)
+
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is False
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is False
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is True
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is False
+
+    manager.clear_source_error_streak("alpha", "fetch")
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is False
+
+
+def test_different_source_error_signature_restarts_consecutive_count(tmp_path) -> None:
+    manager = SettingsManager(data_dir=tmp_path)
+
+    assert manager.should_report_source_error("alpha", "fetch", "Timeout") is False
+    assert manager.should_report_source_error("alpha", "fetch", "ConnectionError") is False
+    assert manager.should_report_source_error("alpha", "fetch", "ConnectionError") is False
+    assert manager.should_report_source_error("alpha", "fetch", "ConnectionError") is True
+
+
 def test_runtime_logs_are_in_memory_only(tmp_path) -> None:
     manager = SettingsManager(data_dir=tmp_path)
     manager.log_runtime('source="alpha" action="fetch start"')

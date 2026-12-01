@@ -41,9 +41,21 @@ def _error_text(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}".replace("\n", " | ")
 
 
-def _log_source_error(source: SourceConfig, action: str, error: str) -> None:
-    """Schreibe einen Quellenfehler sofort auf stderr."""
+def _report_source_error(
+    source: SourceConfig,
+    settings_manager: SettingsManager,
+    action: str,
+    error: str,
+    failure_key: str,
+    signature: str,
+    error_type: str | None = None,
+) -> None:
+    """Melde einen Quellenfehler erst nach wiederholtem Auftreten."""
 
+    if not settings_manager.should_report_source_error(source.name, failure_key, signature):
+        return
+    settings_manager.record_source_error(source.name, error, error_type or action)
+    settings_manager.log_runtime(f'source="{source.name}" action="{action}" error="{error}"')
     print(f'source="{source.name}" action="{action}" error="{error}"', file=sys.stderr, flush=True)
 
 
@@ -62,17 +74,11 @@ def ingest_source(source: SourceConfig, settings_manager: SettingsManager) -> In
     jsonl_previous_hash = jsonl_storage.latest_hash(GENESIS_HASH)
     sqlite_previous_hash = sqlite_storage.latest_hash(GENESIS_HASH)
 
-    try:
-        feed = codec.fetch_feed(source.feed_url)
-        if not isinstance(feed, dict) or not isinstance(feed.get("items"), list):
-            raise ValueError("feed must contain an items list")
-        if any(not isinstance(item, dict) or not item.get("id") for item in feed["items"]):
-            raise ValueError("feed contains an invalid item")
-    except Exception as exc:
-        error = _error_text(exc)
-        settings_manager.record_source_error(source.name, error, "fetch")
-        settings_manager.log_runtime(f'source="{source.name}" action="fetch error" error="{error}"')
-        raise
+    feed = codec.fetch_feed(source.feed_url)
+    if not isinstance(feed, dict) or not isinstance(feed.get("items"), list):
+        raise ValueError("feed must contain an items list")
+    if any(not isinstance(item, dict) or not item.get("id") for item in feed["items"]):
+        raise ValueError("feed contains an invalid item")
     settings_manager.log_runtime(f'source="{source.name}" action="fetch finished" items={len(feed["items"])}')
     if source.codec_name.startswith("SCREEN"):
         unknown_items = [
@@ -98,10 +104,10 @@ def ingest_source(source: SourceConfig, settings_manager: SettingsManager) -> In
             prepared_item, item_image_bytes = codec.prepare_item(item, retrieved_at, storage_root, image_root, storage_name=source.storage_name)
         except Exception as exc:
             error = f"{_error_text(exc)} url={item.get('url', '')}"
-            settings_manager.record_source_error(source.name, error, "interpret")
-            settings_manager.log_runtime(f'source="{source.name}" action="interpret error" error="{error}"')
-            _log_source_error(source, "interpret error", error)
+            failure_key = f"interpret:{source_id}"
+            _report_source_error(source, settings_manager, "interpret error", error, failure_key, type(exc).__name__, "interpret")
             continue
+        settings_manager.clear_source_error_streak(source.name, f"interpret:{source_id}")
         image_bytes_by_hash.update(item_image_bytes)
 
         if needs_jsonl:
@@ -116,6 +122,7 @@ def ingest_source(source: SourceConfig, settings_manager: SettingsManager) -> In
 
     jsonl_storage.append_records(jsonl_records)
     sqlite_storage.append_records(sqlite_records, image_bytes_by_hash)
+    settings_manager.clear_source_error_streak(source.name, "error")
     settings_manager.log_runtime(f'source="{source.name}" action="stored" jsonl={len(jsonl_records)} sqlite={len(sqlite_records)}')
 
     return IngestResult(
@@ -150,9 +157,9 @@ def anchor_source_result(source: SourceConfig, result: IngestResult, settings_ma
         proof = OpenTimestampsAnchor(settings_manager.storage_root()).anchor_source(source, result)
     except Exception as exc:
         error = _error_text(exc)
-        settings_manager.log_runtime(f'source="{source.name}" action="anchor error" error="{error}"')
-        _log_source_error(source, "anchor error", error)
+        _report_source_error(source, settings_manager, "anchor error", error, "anchor", type(exc).__name__)
     else:
+        settings_manager.clear_source_error_streak(source.name, "anchor")
         settings_manager.log_runtime(f'source="{source.name}" action="anchor finished" proof="{proof}"')
 
     anchor = OpenTimestampsAnchor(settings_manager.storage_root())
@@ -163,9 +170,9 @@ def anchor_source_result(source: SourceConfig, result: IngestResult, settings_ma
         published_urls = GitHubAnchorPublisher(settings_manager.storage_root()).publish_source(source)
     except Exception as exc:
         error = _error_text(exc)
-        settings_manager.log_runtime(f'source="{source.name}" action="github upload error" error="{error}"')
-        _log_source_error(source, "github upload error", error)
+        _report_source_error(source, settings_manager, "github upload error", error, "github upload", type(exc).__name__)
     else:
+        settings_manager.clear_source_error_streak(source.name, "github upload")
         if published_urls:
             settings_manager.log_runtime(f'source="{source.name}" action="github upload finished" files={len(published_urls)}')
 
@@ -180,7 +187,7 @@ def process_sources(config: AppConfig, settings_manager: SettingsManager, enable
             if enable_ots:
                 anchor_source_result(source, result, settings_manager)
         except Exception as exc:
-            _log_source_error(source, "error", _error_text(exc))
+            _report_source_error(source, settings_manager, "error", _error_text(exc), "error", type(exc).__name__)
 
 
 def run_daemon(
@@ -214,7 +221,7 @@ def run_daemon(
                         if config.settings.heartbeat_url and (result.inserted_jsonl > 0 or result.inserted_sqlite > 0):
                             post(config.settings.heartbeat_url, json={"status": "ok"})
                     except Exception as exc:
-                        _log_source_error(source, "error", _error_text(exc))
+                        _report_source_error(source, settings_manager, "error", _error_text(exc), "error", type(exc).__name__)
                     next_runs[source] = now + source.poll_interval_seconds
 
                 deadline = next_runs[source]

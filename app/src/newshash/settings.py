@@ -13,6 +13,7 @@ DEFAULT_DATA_DIR = Path("data")
 DEFAULT_CODEC_NAME = "RSSv2"
 MAX_RUNTIME_LOG_ENTRIES = 100
 MAX_RUNTIME_MESSAGE_LENGTH = 2048
+SOURCE_ERROR_REPORT_THRESHOLD = 3
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,7 @@ class SettingsManager:
         self._anchor_statuses: dict[str, str] = {}
         self._runtime_lock = threading.Lock()
         self._source_error_acknowledged: dict[str, int] = {}
+        self._source_error_streaks: dict[tuple[str, str], tuple[str, int, bool]] = {}
 
     def load_settings(self, settings_path: Path) -> Settings:
         """Lade und validiere die Quellenkonfiguration aus TOML."""
@@ -183,6 +185,31 @@ class SettingsManager:
                 del error_types[:removed]
             self._source_error_acknowledged[source_name] = max(0, acknowledged - removed)
             return len(errors)
+
+    def should_report_source_error(self, source_name: str, failure_key: str, signature: str) -> bool:
+        """Melde einen Fehler erst nach drei gleichen aufeinanderfolgenden Fehlern."""
+
+        key = source_name, failure_key
+        with self._runtime_lock:
+            previous_signature, count, reported = self._source_error_streaks.get(key, ("", 0, False))
+            if signature == previous_signature:
+                count += 1
+            else:
+                count = 1
+                reported = False
+            if count >= SOURCE_ERROR_REPORT_THRESHOLD and not reported:
+                reported = True
+                should_report = True
+            else:
+                should_report = False
+            self._source_error_streaks[key] = signature, count, reported
+            return should_report
+
+    def clear_source_error_streak(self, source_name: str, failure_key: str) -> None:
+        """Setze die Fehlerfolge eines Verarbeitungsschritts nach Erfolg zurück."""
+
+        with self._runtime_lock:
+            self._source_error_streaks.pop((source_name, failure_key), None)
 
     def acknowledge_source_errors(self, source_name: str) -> bool:
         """Quittiere alle bis jetzt aufgelaufenen Fehler einer Quelle."""

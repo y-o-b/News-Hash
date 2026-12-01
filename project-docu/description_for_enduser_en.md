@@ -79,7 +79,7 @@ The daemon fetches sources according to their configured intervals. The web UI r
 
 ### What happens when a source fails?
 
-The error is logged and shown on the source card. Other sources continue running. Error counters are reset when the process restarts.
+A repeated error is logged and shown only after three consecutive occurrences. A successful processing step resets the failure streak. Other sources continue running. Error counters are reset when the process restarts.
 
 ### How do screenshots work?
 

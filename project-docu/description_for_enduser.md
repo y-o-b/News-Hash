@@ -82,7 +82,7 @@ Der Daemon fragt Quellen nach ihrem jeweiligen Intervall ab. Die WebUI aktualisi
 
 ### Was passiert bei einem Quellenfehler?
 
-Der Fehler wird protokolliert und in der Quellenkarte angezeigt. Andere Quellen laufen weiter. Fehlerzähler werden beim Neustart zurückgesetzt.
+Ein gleichartiger Fehler wird erst angezeigt und protokolliert, wenn er bei drei aufeinanderfolgenden Abrufen auftritt. Ein erfolgreicher Verarbeitungsschritt setzt die Fehlerfolge zurück. Andere Quellen laufen weiter. Fehlerzähler werden beim Neustart zurückgesetzt.
 
 ### Wie funktionieren Screenshots?
 
