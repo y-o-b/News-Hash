@@ -28,7 +28,7 @@ services:
     environment:
       NEWSHASH_TRACEMALLOC: ${NEWSHASH_TRACEMALLOC:-}
     volumes:
-      -  ${MY_DATA}:/app/data
+      -  ${MY_DATA_HDD}:/app/data
     networks:
       vlan3:
         ipv4_address: ${DNSIP}
