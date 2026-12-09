@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-09",
+  "latest_hash_jsonl": "91b53057855f0fa1461eb65e478ace26e4d3036c970892e1d4b722dde7b9e470",
+  "latest_hash_sqlite": "98687eb411d38519d707f712551274188c824fffb0634334af8c681d1ff4602e",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 0,
+  "source": "TAZ",
+  "storage_name": "taz"
+}
