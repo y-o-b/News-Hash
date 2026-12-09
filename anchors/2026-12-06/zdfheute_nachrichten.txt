@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-06",
+  "latest_hash_jsonl": "092f5f9f178db7607c4b666b8200be1aa231ac3f54e59bbf2af7ea8bb18ad9c9",
+  "latest_hash_sqlite": "a7114e9545dc09f19615b7c18ba6f048330b765bbd349039231502759153f65d",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 5,
+  "source": "ZDF - Heute",
+  "storage_name": "zdfheute_nachrichten"
+}
