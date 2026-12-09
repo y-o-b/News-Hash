@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-03",
+  "latest_hash_jsonl": "4907b4ef9dc56edd436f69294f5470aa59cdeb6f07d91f26a51ca442f63fb40f",
+  "latest_hash_sqlite": "4907b4ef9dc56edd436f69294f5470aa59cdeb6f07d91f26a51ca442f63fb40f",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 0,
+  "source": "Deutsche Welle",
+  "storage_name": "dw_germany"
+}
