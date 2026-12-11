@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-11",
+  "latest_hash_jsonl": "fc1868da2e4df79fa0e57fb8f1edb7d497c2ef9dc4da755d213c9ece2b355301",
+  "latest_hash_sqlite": "a4c28c8f4f97ea727008d8bc2b918eaf97d96eab95adf1cdc6a25f0868f7032b",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 1,
+  "source": "Tagesschau",
+  "storage_name": "tagesschau_alle_meldungen"
+}
