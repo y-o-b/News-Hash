@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-18",
+  "latest_hash_jsonl": "ed015429ea12a45cea68116cc62378acc636945f5d0c4331080c274a7a0ba950",
+  "latest_hash_sqlite": "a50b10cbd1bff7b5950c0ded5a8614793043fc11dfd40cc52f3b25809ef9df51",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 2,
+  "source": "Tagesschau - Schleswig-Holstein",
+  "storage_name": "tagesschau_sh"
+}
