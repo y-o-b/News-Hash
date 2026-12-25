@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-25",
+  "latest_hash_jsonl": "cde266a48a92dcb1346ec0d01311d2e1ec94446465ba70ad543ae83cf0d75059",
+  "latest_hash_sqlite": "d580ea33ffde0eaa69325318fe6074faa5457c6070651d1498a8fcc89419970e",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 28,
+  "source": "FAZ",
+  "storage_name": "faz"
+}
