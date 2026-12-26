@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-26",
+  "latest_hash_jsonl": "47c4a9a9721cc84aea6fd7074a91c2eb637907bfd6311ff7ea45f3a6ca2be83f",
+  "latest_hash_sqlite": "47c4a9a9721cc84aea6fd7074a91c2eb637907bfd6311ff7ea45f3a6ca2be83f",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 0,
+  "source": "Deutscher Bundestag",
+  "storage_name": "deutscher_bundestag_aktuelle_themen"
+}
