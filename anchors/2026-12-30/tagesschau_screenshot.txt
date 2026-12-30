@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-30",
+  "latest_hash_jsonl": "a3e920c257ab17847393be53d30dc7d134ef8f5d14be8d7e9db696bd428d8ea7",
+  "latest_hash_sqlite": "68b3112417c37dbdadf4c40dfe05ba0dcca629d01591a684f857ee1ab24a5082",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 5,
+  "source": "Tagesschau - Screenshot",
+  "storage_name": "tagesschau_screenshot"
+}
