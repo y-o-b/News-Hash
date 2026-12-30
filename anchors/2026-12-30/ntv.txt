@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-30",
+  "latest_hash_jsonl": "f537b9e96e9f16a4d3281094fcaa9455a225edff99b07414dd8b908f77e0b99f",
+  "latest_hash_sqlite": "8e2648ac1f36e4f0e38c49c5b40fa880685c33d063d61a0f7e298c91ccd82497",
+  "latest_shard_jsonl": 0,
+  "latest_shard_sqlite": 4,
+  "source": "n-tv",
+  "storage_name": "ntv"
+}
